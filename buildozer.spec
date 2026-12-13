@@ -9,6 +9,9 @@ version = 0.1.0
 
 requirements = python3,kivy,pillow
 
+# KUNCI VERSI PYTHON UNTUK ANDROID DI SINI
+p4a.python_version = 3.11
+
 orientation = portrait, landscape
 
 android.archs = arm64-v8a
