@@ -6,8 +6,8 @@ package.domain = org.cocolemon
 source.dir = .
 source.include_exts = py,png,jpg,kv,atlas,json
 version = 0.1.0
+requirements = python3,kivy,pillow,pyjnius @ git+https://github.com/kivy/pyjnius.git@eaf76a5#egg=pyjnius
 
-requirements = python3,kivy,pillow,pyjnius==1.6.1
 
 # KUNCI VERSI PYTHON UNTUK ANDROID DI SINI
 p4a.python_version = 3.11
