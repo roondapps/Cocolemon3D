@@ -7,7 +7,7 @@ source.dir = .
 source.include_exts = py,png,jpg,kv,atlas,json
 version = 0.1.0
 
-requirements = python3,kivy,pillow
+requirements = python3,kivy,pillow,pyjnius
 
 # KUNCI VERSI PYTHON UNTUK ANDROID DI SINI
 p4a.python_version = 3.11
