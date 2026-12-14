@@ -28,7 +28,7 @@ android.accept_sdk_license = True
 android.skip_update = False
 
 # Python-for-Android
-p4a.branch = master
+p4a.branch = issue_fix
 p4a.bootstrap = sdl2
 
 # Application settings
