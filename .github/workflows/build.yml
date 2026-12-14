@@ -1,43 +1,19 @@
 name: Build APK
 on: [push, workflow_dispatch]
+
 jobs:
   build:
     runs-on: ubuntu-22.04
     steps:
       - uses: actions/checkout@v4
-      - name: Clean Buildozer Cache
-
-       - name: Clean Buildozer Cache
-         run: |
-           rm -rf ~/.buildozer/android/packages
-            rm -rf .buildozer
-
-      - name: Set up Python 3.11
-        uses: actions/setup-python@v5
-        with:
-          python-version: '3.11'
-
-      - name: Install system dependencies
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y build-essential git libncurses5-dev libncursesw5-dev libtinfo5 cmake libffi-dev libssl-dev openjdk-17-jdk zip unzip autoconf libtool pkg-config zlib1g-dev
-
-      - name: Setup Virtual Environment and Install Buildozer
-        run: |
-          python -m venv venv
-          source venv/bin/activate
-          python -m pip install --upgrade pip
-          pip install cython==0.29.36 buildozer
-
-      - name: Patch Buildozer to bypass aidl
-        run: |
-          source venv/bin/activate
-          python -c "import buildozer, os; p=os.path.join(os.path.dirname(buildozer.__file__), 'targets', 'android.py'); c=open(p).read(); c=c.replace('def _check_aidl(self, v_build_tools):', 'def _check_aidl(self, v_build_tools):\n        return'); open(p, 'w').write(c)"
 
       - name: Build with Buildozer
-        run: |
-          source venv/bin/activate
-          buildozer -v android debug
+        uses: ArtemSBulgakov/buildozer-action@v1
+        id: buildozer
+        with:
+          command: buildozer android debug
+          buildozer_version: master
+          workdir: .
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
