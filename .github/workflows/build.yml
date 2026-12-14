@@ -1,21 +1,71 @@
-name: Build APK
-on: [push, workflow_dispatch]
+name: Build APK CoColemon
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
 
 jobs:
-  build:
+  build-android:
     runs-on: ubuntu-22.04
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout Source Code
+        uses: actions/checkout@v4
 
-      - name: Build with Buildozer
-        uses: ArtemSBulgakov/buildozer-action@v1
-        id: buildozer
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
         with:
-          command: buildozer android debug
-          buildozer_version: master
-          workdir: .
+          python-version: '3.11'
 
-      - name: Upload APK
+      - name: Install System Dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            build-essential \
+            git \
+            zip \
+            unzip \
+            openjdk-17-jdk \
+            autoconf \
+            libtool \
+            pkg-config \
+            zlib1g-dev \
+            libncurses5-dev \
+            libncursesw5-dev \
+            libtinfo5 \
+            cmake \
+            libffi-dev \
+            libssl-dev
+
+      - name: Clean Old Buildozer Cache
+        run: |
+          rm -rf ~/.buildozer
+          rm -rf .buildozer
+
+      - name: Install Buildozer and Cython
+        run: |
+          python -m pip install --upgrade pip
+          pip install cython==0.29.36 buildozer
+
+      - name: Patch python-for-android for pyjnius and aidl
+        run: |
+          # 1. 克隆 p4a 源码，准备热修复
+          git clone --depth 1 -b develop https://github.com/kivy/python-for-android.git /tmp/p4a-fix
+          
+          # 2. 修复 pyjnius 源码中的 'long' 类型问题（针对 Cython 3+）
+          # 将 p4a 中 pyjnius 的 recipe 指向这个修复后的版本
+          sed -i "s/pyjnius==1.7.0/pyjnius @ git+https:\/\/github.com\/kivy\/pyjnius.git@eaf76a5#egg=pyjnius/" /tmp/p4a-fix/pythonforandroid/recipes/pyjnius/__init__.py
+          
+          # 3. 将修复后的 p4a 覆盖到 Buildozer 的默认位置
+          rm -rf ~/.buildozer/android/platform/python-for-android
+          cp -r /tmp/p4a-fix ~/.buildozer/android/platform/python-for-android
+
+      - name: Build APK with Buildozer
+        run: |
+          # 使用 'echo y' 自动接受所有 SDK 许可，避免交互式卡住
+          echo y | buildozer -v android debug
+
+      - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
         with:
           name: CoColemon-APK
