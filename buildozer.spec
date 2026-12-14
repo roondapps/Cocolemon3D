@@ -41,3 +41,7 @@ android.presplash_color = #101827
 # Build settings
 log_level = 2
 warn_on_root = 1
+
+[buildozer]
+warn_on_root = 0
+log_level = 2
