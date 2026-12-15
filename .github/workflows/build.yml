@@ -81,6 +81,12 @@ jobs:
           python --version
           java -version
           buildozer --version
+          
+      - name: Verify NDK configuration
+        run: |
+          echo "Checking Android build configuration..."
+          grep -E 'android.ndk|android.api|p4a.branch' buildozer.spec
+          
 
       - name: Build Android APK
         run: |
