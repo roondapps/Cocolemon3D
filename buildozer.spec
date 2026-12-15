@@ -20,7 +20,7 @@ requirements = python3,kivy,pillow
 android.archs = arm64-v8a
 android.api = 33
 android.minapi = 24
-android.ndk = 25b
+android.ndk = 28c
 android.build_tools_version = 33.0.2
 
 # Android SDK
